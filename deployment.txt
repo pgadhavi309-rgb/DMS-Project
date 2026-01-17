@@ -1,0 +1,381 @@
+# 🚀 SmartDMS – Deployment Guide
+
+**Smart Python-Powered Document Management System**
+
+A comprehensive guide for local development setup and deployment.
+
+---
+
+## 📋 Table of Contents
+
+1. [System Requirements](#system-requirements)
+2. [Project Setup](#project-setup)
+3. [Virtual Environment](#virtual-environment)
+4. [Dependencies Installation](#dependencies-installation)
+5. [Environment Configuration](#environment-configuration)
+6. [Database Setup](#database-setup)
+7. [Application Launch](#application-launch)
+8. [Verification & Access](#verification--access)
+9. [Troubleshooting](#troubleshooting)
+10. [Production Considerations](#production-considerations)
+
+---
+
+## 🖥️ System Requirements
+
+Ensure your system meets the following requirements before proceeding:
+
+| Component | Requirement |
+|-----------|-------------|
+| **Operating System** | Windows 10/11, Linux (Ubuntu 20.04+), macOS 11+ |
+| **Python** | 3.10 or higher |
+| **Database** | MySQL Server 8.0+ |
+| **Package Manager** | pip (latest version) |
+| **Virtual Environment** | venv or virtualenv |
+| **RAM** | Minimum 4GB (8GB recommended) |
+| **Storage** | 500MB free space |
+
+---
+
+## 📦 Project Setup
+
+### Clone the Repository
+
+```bash
+# Using Git
+git clone https://github.com/pragneshraval288-create/SmartDMS.git
+cd SmartDMS
+```
+
+**Alternative:** Download the ZIP file from GitHub, extract it, and navigate to the project folder.
+
+---
+
+## 🔧 Virtual Environment
+
+### Create and Activate
+
+**Windows (CMD):**
+```cmd
+python -m venv venv
+venv\Scripts\activate
+```
+
+**Windows (PowerShell):**
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+> ✅ **Verification:** Your terminal prompt should show `(venv)` prefix when activated.
+
+---
+
+## 📚 Dependencies Installation
+
+Upgrade pip and install all required packages:
+
+```bash
+# Upgrade pip
+pip install --upgrade pip
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### Key Dependencies
+- Flask (Web Framework)
+- Flask-SQLAlchemy (ORM)
+- PyMySQL (MySQL Driver)
+- python-dotenv (Environment Variables)
+- cryptography (Encryption)
+
+---
+
+## ⚙️ Environment Configuration
+
+### Create `.env` File
+
+Create a file named `.env` in the **project root directory** with the following content:
+
+```env
+# Flask Configuration
+SECRET_KEY=your_secret_key_here_generate_random_string
+
+# Database Configuration
+DB_USER=smartdms_user
+DB_PASS=your_secure_database_password
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=smartdms_enterprise
+
+# Encryption Configuration
+SMARTDMS_ENC_KEY=your_fernet_encryption_key_here
+
+# Optional: Development Mode
+FLASK_ENV=development
+FLASK_DEBUG=True         # Development only
+```
+
+### 🔐 Security Guidelines
+
+**Generate SECRET_KEY (Python):**
+```python
+import secrets
+print(secrets.token_hex(32))
+```
+
+**Generate SMARTDMS_ENC_KEY (Python):**
+```python
+from cryptography.fernet import Fernet
+print(Fernet.generate_key().decode())
+```
+
+> ⚠️ **CRITICAL:** Never commit `.env` to version control. Add it to `.gitignore`.
+
+---
+
+## 🗄️ Database Setup
+
+### Step 1: Start MySQL Server
+
+**Windows:**
+```cmd
+net start MySQL80
+```
+
+**Linux:**
+```bash
+sudo systemctl start mysql
+```
+
+**macOS:**
+```bash
+brew services start mysql
+```
+
+### Step 2: Login to MySQL
+
+```bash
+mysql -u root -p
+```
+
+### Step 3: Create Database
+
+```sql
+-- Create database with proper character set
+CREATE DATABASE smartdms_enterprise
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+```
+
+### Step 4: Create Dedicated User (Recommended)
+
+```sql
+-- Create user
+CREATE USER 'smartdms_user'@'localhost'
+    IDENTIFIED BY 'your_secure_database_password';
+
+-- Grant privileges
+GRANT ALL PRIVILEGES ON smartdms_enterprise.*
+    TO 'smartdms_user'@'localhost';
+
+-- Apply changes
+FLUSH PRIVILEGES;
+
+-- Exit MySQL
+EXIT;
+```
+
+### Step 5: Verify Connection
+
+```bash
+mysql -u smartdms_user -p smartdms_enterprise
+```
+
+---
+
+## 🚀 Application Launch
+
+### Initialize Database Tables
+
+SmartDMS automatically creates required tables on first run.
+
+### Start the Application
+
+```bash
+python run.py
+```
+
+### Expected Output
+
+```
+ * Running on http://127.0.0.1:5000
+ * Restarting with stat
+ * Debugger is active!
+```
+
+> 🌐 **Access URL:** http://127.0.0.1:5000
+
+---
+
+## ✅ Verification & Access
+
+### Access the Application
+
+1. Open your web browser
+2. Navigate to: **http://127.0.0.1:5000**
+3. You should see the SmartDMS login page
+4. Register a new account or login with existing credentials
+
+### Test Functionality
+
+- ✓ User registration and login
+- ✓ Document upload and download
+- ✓ File encryption/decryption
+- ✓ Dashboard access
+- ✓ Document management features
+
+---
+
+## 🔧 Troubleshooting
+
+### MySQL Connection Error
+**Problem:** `Can't connect to MySQL server`
+
+**Solutions:**
+- Verify MySQL service is running
+- Check database credentials in `.env`
+- Ensure DB_HOST is `127.0.0.1` or `localhost`
+- Verify firewall settings
+
+### Module Not Found Error
+**Problem:** `ModuleNotFoundError: No module named 'flask'`
+
+**Solutions:**
+- Ensure virtual environment is activated
+- Reinstall dependencies: `pip install -r requirements.txt`
+- Check Python version: `python --version`
+
+### Environment Variables Not Loading
+**Problem:** Application can't read `.env` file
+
+**Solutions:**
+- Verify `.env` file exists in project root
+- Ensure `python-dotenv` is installed
+- Check file encoding (should be UTF-8)
+- Restart the application
+
+### Port Already in Use
+**Problem:** `Address already in use`
+
+**Solutions:**
+- Change port in `run.py`: `app.run(port=5001)`
+- Kill process using port 5000
+- Restart your computer
+
+### Permission Denied (Windows)
+**Problem:** Script execution is disabled
+
+**Solutions:**
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+---
+
+## 🏭 Production Considerations
+
+### ⚠️ Important Notice
+
+This guide is for **development and testing purposes only**. For production deployment, implement:
+
+#### Security Enhancements
+- ✓ HTTPS/TLS certificates (Let's Encrypt)
+- ✓ Strong password policies
+- ✓ Rate limiting and CSRF protection
+- ✓ Security headers (HSTS, CSP)
+- ✓ Regular security audits
+
+#### Infrastructure
+- ✓ Production WSGI server (Gunicorn, uWSGI)
+- ✓ Reverse proxy (Nginx, Apache)
+- ✓ Load balancing for scalability
+- ✓ Database replication and backups
+
+#### Monitoring & Maintenance
+- ✓ Application logging (ELK Stack, Sentry)
+- ✓ Performance monitoring (New Relic, DataDog)
+- ✓ Automated backups
+- ✓ Update management strategy
+
+#### Configuration Management
+- ✓ Secrets management (HashiCorp Vault, AWS Secrets Manager)
+- ✓ Environment-specific configs
+- ✓ CI/CD pipeline setup
+
+---
+
+## 📝 Project Information
+
+**Project Name:** Smart Python-Powered Document Management System (SmartDMS)
+
+**Project Type:** BCA Final Year Project + Internship Project
+
+**Developer:** Pragnesh Raval
+
+**Repository:** [github.com/pragneshraval288-create/SmartDMS](https://github.com/pragneshraval288-create/SmartDMS)
+
+**License:** Educational Use
+
+**Purpose:** Academic demonstration and learning
+
+---
+
+## 📞 Support & Contact
+
+For issues, questions, or contributions:
+
+- 🐛 Report bugs via GitHub Issues
+- 📧 Contact developer for academic inquiries
+- 📖 Refer to project documentation
+- 🤝 Contribute via Pull Requests
+
+---
+
+## 📄 Disclaimer
+
+This deployment guide is intended for **educational and internship demonstration purposes only**. The application is designed as a learning project and may require additional security hardening and optimization for production use.
+
+**No warranty is provided.** Use at your own risk and ensure compliance with your institution's policies and local regulations regarding data management and privacy.
+
+---
+
+## 🎓 Learning Outcomes
+
+This project demonstrates proficiency in:
+
+- Python web development with Flask
+- Database design and management (MySQL)
+- User authentication and authorization
+- File handling and encryption
+- RESTful API principles
+- Environment configuration
+- Security best practices
+- Version control (Git)
+
+---
+
+**Thank you for using SmartDMS!**
+
+🔒 *Happy Coding & Secure Document Management!*
+
+---
+
+*Last Updated: December 2025*
